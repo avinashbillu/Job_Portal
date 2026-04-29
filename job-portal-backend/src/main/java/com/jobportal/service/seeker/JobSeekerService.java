@@ -19,7 +19,7 @@ public interface JobSeekerService {
 
     String applyForJob(Long jobId, String email, String resumeUrl, String coverLetter);
 
-    List<ApplicationResponseDTO> getMyApplications(String email);
+    Page<ApplicationResponseDTO> getMyApplications(String email, Pageable pageable);
 
     String withdrawApplication(Long applicationId, String email);
 
@@ -28,4 +28,6 @@ public interface JobSeekerService {
     List<SavedJobResponseDTO> getSavedJobs(String email);
 
     String unsaveJob(Long jobId, String email);
+
+    ApplicationTrackingDTO getApplicationTracking(Long applicationId, String email);
 }

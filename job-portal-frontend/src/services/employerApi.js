@@ -24,8 +24,18 @@ const employerApi = {
   getJobs: (page = 0, size = 10) =>
     axiosInstance.get('/employer/jobs', { params: { page, size } }),
 
+  getCompanyJobs: (page = 0, size = 10) =>
+    axiosInstance.get('/employer/company/jobs', { params: { page, size } }),
+
   getDashboard: () =>
     axiosInstance.get('/employer/dashboard'),
+
+  // Posts
+  getCompanyPosts: (page = 0, size = 10) =>
+    axiosInstance.get('/employer/company/posts', { params: { page, size } }),
+
+  createCompanyPost: (data) =>
+    axiosInstance.post('/employer/company/posts', data),
 
   // Applications
   getApplications: (jobId) =>
@@ -33,6 +43,15 @@ const employerApi = {
 
   updateApplicationStatus: (applicationId, status) =>
     axiosInstance.put(`/employer/applications/${applicationId}/status`, { status }),
+
+  // File Upload
+  uploadCompanyLogo: (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return axiosInstance.post('/employer/company/logo/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
 };
 
 export default employerApi;

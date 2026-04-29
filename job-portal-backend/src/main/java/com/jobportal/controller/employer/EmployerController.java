@@ -37,7 +37,7 @@ public class EmployerController {
 
         @PutMapping("/company")
         public ResponseEntity<ApiResponse<CompanyResponseDTO>> updateCompany(
-                        @Valid @RequestBody CompanyUpdateDTO dto,
+                        @Valid @RequestBody CompanyRequestDTO dto,
                         Authentication auth) {
                 CompanyResponseDTO company = employerService.updateCompany(dto, auth.getName());
                 return ResponseEntity.ok(ApiResponse.success(company));
@@ -46,6 +46,34 @@ public class EmployerController {
         @GetMapping("/company/profile")
         public ResponseEntity<ApiResponse<CompanyResponseDTO>> getCompanyProfile(Authentication auth) {
                 return ResponseEntity.ok(ApiResponse.success(employerService.getCompanyProfile(auth.getName())));
+        }
+
+        @GetMapping("/company/jobs")
+        public ResponseEntity<ApiResponse<Page<JobResponseDTO>>> getCompanyJobs(
+                        Authentication auth,
+                        Pageable pageable) {
+                return ResponseEntity.ok(ApiResponse.success(
+                                employerService.getCompanyJobs(auth.getName(), pageable)));
+        }
+
+        // ========================
+        // POSTS MANAGEMENT
+        // ========================
+
+        @PostMapping("/company/posts")
+        public ResponseEntity<ApiResponse<CompanyPostDTO>> createPost(
+                        @Valid @RequestBody CompanyPostDTO dto,
+                        Authentication auth) {
+                return ResponseEntity.status(HttpStatus.CREATED)
+                                .body(ApiResponse.success(employerService.createPost(dto, auth.getName())));
+        }
+
+        @GetMapping("/company/posts")
+        public ResponseEntity<ApiResponse<Page<CompanyPostDTO>>> getCompanyPosts(
+                        Authentication auth,
+                        Pageable pageable) {
+                return ResponseEntity.ok(ApiResponse.success(
+                                employerService.getCompanyPosts(auth.getName(), pageable)));
         }
 
         // ========================

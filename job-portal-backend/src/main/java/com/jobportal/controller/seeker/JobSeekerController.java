@@ -1,10 +1,9 @@
 package com.jobportal.controller.seeker;
 
 import com.jobportal.dto.common.ApiResponse;
-import com.jobportal.dto.common.JobResponseDTO;
 import com.jobportal.dto.seeker.*;
+import com.jobportal.service.seeker.JobSearchService;
 import com.jobportal.service.seeker.JobSeekerService;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,22 +21,7 @@ import java.util.List;
 public class JobSeekerController {
 
     private final JobSeekerService seekerService;
-
-    // ========================
-    // PROFILE MANAGEMENT
-    // ========================
-
-    @GetMapping("/profile")
-    public ResponseEntity<ApiResponse<ProfileResponseDTO>> getProfile(Authentication auth) {
-        return ResponseEntity.ok(ApiResponse.success(seekerService.getProfile(auth.getName())));
-    }
-
-    @PutMapping("/profile")
-    public ResponseEntity<ApiResponse<ProfileResponseDTO>> updateProfile(
-            @Valid @RequestBody ProfileUpdateDTO dto,
-            Authentication auth) {
-        return ResponseEntity.ok(ApiResponse.success(seekerService.updateProfile(auth.getName(), dto)));
-    }
+    private final JobSearchService jobSearchService;
 
     // ========================
     // DASHBOARD
@@ -49,19 +33,15 @@ public class JobSeekerController {
     }
 
     // ========================
-    // JOB SEARCH
+    // JOB ACTIONS (Unified under /jobs)
     // ========================
 
     @GetMapping("/jobs/search")
-    public ResponseEntity<ApiResponse<Page<JobResponseDTO>>> searchJobs(
-            @RequestParam(required = false) String keyword,
-            Pageable pageable) {
-        return ResponseEntity.ok(ApiResponse.success(seekerService.searchJobs(keyword, pageable)));
+    public ResponseEntity<ApiResponse<Page<JobSearchResponseDTO>>> searchJobs(
+            JobSearchRequestDTO request,
+            Authentication auth) {
+        return ResponseEntity.ok(ApiResponse.success(jobSearchService.searchJobs(request, auth.getName())));
     }
-
-    // ========================
-    // JOB APPLICATIONS
-    // ========================
 
     @PostMapping("/jobs/{jobId}/apply")
     public ResponseEntity<ApiResponse<String>> applyForJob(
@@ -74,8 +54,10 @@ public class JobSeekerController {
     }
 
     @GetMapping("/applications")
-    public ResponseEntity<ApiResponse<List<ApplicationResponseDTO>>> getMyApplications(Authentication auth) {
-        return ResponseEntity.ok(ApiResponse.success(seekerService.getMyApplications(auth.getName())));
+    public ResponseEntity<ApiResponse<Page<ApplicationResponseDTO>>> getMyApplications(
+            Pageable pageable,
+            Authentication auth) {
+        return ResponseEntity.ok(ApiResponse.success(seekerService.getMyApplications(auth.getName(), pageable)));
     }
 
     @DeleteMapping("/applications/{applicationId}")
@@ -84,6 +66,14 @@ public class JobSeekerController {
             Authentication auth) {
         return ResponseEntity.ok(ApiResponse.success(
                 seekerService.withdrawApplication(applicationId, auth.getName())));
+    }
+
+    @GetMapping("/applications/{id}")
+    public ResponseEntity<ApiResponse<ApplicationTrackingDTO>> getApplicationTracking(
+            @PathVariable Long id,
+            Authentication auth) {
+        return ResponseEntity.ok(ApiResponse.success(
+                seekerService.getApplicationTracking(id, auth.getName())));
     }
 
     // ========================

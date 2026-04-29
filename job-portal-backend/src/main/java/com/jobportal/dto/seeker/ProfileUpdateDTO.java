@@ -16,4 +16,5 @@ public class ProfileUpdateDTO {
     private String linkedinUrl;
     private String githubUrl;
     private String portfolioUrl;
+    private String headline;
 }

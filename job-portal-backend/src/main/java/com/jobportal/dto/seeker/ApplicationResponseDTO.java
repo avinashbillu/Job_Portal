@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ApplicationResponseDTO {
-    private Long applicationId;
+    private Long id;
     private Long jobId;
     private String jobTitle;
     private String companyName;

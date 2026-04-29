@@ -40,6 +40,13 @@ public class Company extends BaseEntity {
 
     private String size; // 1-10, 11-50, 51-200, 201-500, 500+
 
+    // New fields for About Tab
+    private java.time.LocalDate establishedDate;
+
+    private String companySize; // e.g. "10,001+ employees"
+
+    private String headquarters;
+
     private String logoUrl;
 
     @JsonIgnore

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import seekerApi from '../../services/seekerApi';
 import Pagination from '../../components/Pagination';
 import { useAuth } from '../../auth/AuthContext';
@@ -23,7 +24,7 @@ const JobSearch = () => {
     setLoading(true);
     try {
       const response = await seekerApi.searchJobs({ ...filters, page: pageNo });
-      const data = response.data || response;
+      const data = response.data?.data || response.data || response;
       setJobs(data.content || []);
       setTotalPages(data.totalPages || 0);
       setPage(pageNo);
@@ -47,17 +48,24 @@ const JobSearch = () => {
     try {
       await seekerApi.applyToJob(jobId);
       alert('Applied successfully!');
+      fetchJobs(page);
     } catch (err) {
       alert('Failed to apply: ' + (err.response?.data?.message || err.message));
     }
   };
 
-  const handleSave = async (jobId) => {
+  const handleSave = async (jobId, isSaved) => {
     try {
-      await seekerApi.saveJob(jobId);
-      alert('Job saved!');
+      if (isSaved) {
+        await seekerApi.unsaveJob(jobId);
+        alert('Job unsaved!');
+      } else {
+        await seekerApi.saveJob(jobId);
+        alert('Job saved!');
+      }
+      fetchJobs(page);
     } catch (err) {
-      alert('Failed to save: ' + (err.response?.data?.message || err.message));
+      alert('Failed: ' + (err.response?.data?.message || err.message));
     }
   };
 
@@ -118,30 +126,49 @@ const JobSearch = () => {
                 <div key={job.id} className="card">
                   <div className="card-body" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
                     <div>
-                      <h3 style={{ fontSize: '1.2rem', marginBottom: '0.25rem' }}>{job.title}</h3>
+                      <Link 
+                        to={`/seeker/jobs/${job.id}`}
+                        style={{ textDecoration: 'none', color: 'inherit' }}
+                      >
+                        <h3 style={{ fontSize: '1.2rem', marginBottom: '0.25rem', cursor: 'pointer' }}>
+                          {job.title}
+                        </h3>
+                      </Link>
                       <p style={{ color: 'var(--primary)', fontWeight: 500, marginBottom: '0.5rem' }}>
                         {job.companyName} • {job.location}
                       </p>
                       <div style={{ display: 'flex', gap: '0.5rem' }}>
                         <span className="badge badge-info">{job.jobType}</span>
-                        {job.salary && <span className="badge badge-success">{job.salary}</span>}
+                        {job.minSalary && (
+                          <span className="badge badge-success">
+                            ${job.minSalary.toLocaleString()} - ${job.maxSalary?.toLocaleString()}
+                          </span>
+                        )}
                         <span className="badge badge-warning" style={{ background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-muted)' }}>
                           Posted {new Date(job.createdAt).toLocaleDateString()}
                         </span>
                       </div>
                     </div>
                     <div className="btn-group">
-                       <button
+                      <Link
+                        to={`/seeker/jobs/${job.id}`}
                         className="btn btn-outline"
-                        onClick={() => handleSave(job.id)}
                       >
-                        ❤️ Save
+                        View Details
+                      </Link>
+                       <button
+                        className={`btn ${job.isSaved ? 'btn-primary' : 'btn-outline'}`}
+                        onClick={() => handleSave(job.id, job.isSaved)}
+                      >
+                        {job.isSaved ? '❤️ Unsave' : '🤍 Save'}
                       </button>
                       <button
                         className="btn btn-primary"
                         onClick={() => handleApply(job.id)}
+                        disabled={job.isApplied}
+                        style={{ opacity: job.isApplied ? 0.7 : 1, cursor: job.isApplied ? 'not-allowed' : 'pointer' }}
                       >
-                        Apply Now
+                        {job.isApplied ? 'Applied' : 'Apply Now'}
                       </button>
                     </div>
                   </div>

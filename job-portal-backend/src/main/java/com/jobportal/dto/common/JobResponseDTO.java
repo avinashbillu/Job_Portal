@@ -1,5 +1,6 @@
 package com.jobportal.dto.common;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.jobportal.entity.ExperienceLevel;
 import com.jobportal.entity.JobStatus;
 import com.jobportal.entity.JobType;
@@ -28,4 +29,10 @@ public class JobResponseDTO {
     private String companyName;
     private Integer viewCount;
     private LocalDateTime createdAt;
+
+    @JsonProperty("isApplied")
+    private boolean applied;
+
+    @JsonProperty("isSaved")
+    private boolean saved;
 }

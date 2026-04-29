@@ -1,5 +1,6 @@
 package com.jobportal.entity;
 
+import com.jobportal.entity.base.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -13,7 +14,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Job {
+public class Job extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -59,15 +60,6 @@ public class Job {
 
     @Builder.Default
     private Integer viewCount = 0;
-
-    @Builder.Default
-    private Boolean isDeleted = false;
-
-    // =============================
-    // TIMESTAMPS
-    // =============================
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 
     // =============================
     // RELATIONSHIP WITH COMPANY

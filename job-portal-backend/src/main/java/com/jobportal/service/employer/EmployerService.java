@@ -9,10 +9,25 @@ public interface EmployerService {
 
     CompanyResponseDTO createCompany(CompanyCreateDTO dto, String ownerEmail);
 
-    CompanyResponseDTO updateCompany(CompanyUpdateDTO dto, String ownerEmail);
+    CompanyResponseDTO updateCompany(CompanyRequestDTO dto, String ownerEmail);
 
     CompanyResponseDTO getCompanyProfile(String ownerEmail);
 
+    // ========================
+    // POSTS MANAGEMENT
+    // ========================
+    CompanyPostDTO createPost(CompanyPostDTO dto, String ownerEmail);
+
+    Page<CompanyPostDTO> getCompanyPosts(String ownerEmail, Pageable pageable);
+
+    // ========================
+    // COMPANY JOBS
+    // ========================
+    Page<JobResponseDTO> getCompanyJobs(String ownerEmail, Pageable pageable);
+
+    // ========================
+    // JOB MANAGEMENT
+    // ========================
     EmployerDashboardDTO getDashboard(String email);
 
     JobResponseDTO postJob(JobCreateDTO dto, String ownerEmail);

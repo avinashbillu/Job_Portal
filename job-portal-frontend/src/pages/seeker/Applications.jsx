@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import seekerApi from '../../services/seekerApi';
 import Pagination from '../../components/Pagination';
 
@@ -7,12 +8,13 @@ const Applications = () => {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const navigate = useNavigate();
 
   const fetchApplications = async (pageNo = 0) => {
     setLoading(true);
     try {
       const response = await seekerApi.getApplications(pageNo, 10);
-      const data = response.data || response;
+      const data = response.data?.data || response.data || response;
       setApplications(data.content || []);
       setTotalPages(data.totalPages || 0);
       setPage(pageNo);
@@ -62,24 +64,43 @@ const Applications = () => {
               {applications.length > 0 ? (
                 applications.map((app) => (
                   <tr key={app.id}>
-                     <td><strong>{app.jobTitle}</strong></td>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/seeker/application-tracking/${app.id}`)}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          padding: 0,
+                          margin: 0,
+                          cursor: 'pointer',
+                          color: '#4f46e5',
+                          fontWeight: 600,
+                          textAlign: 'left',
+                        }}
+                      >
+                        {app.jobTitle}
+                      </button>
+                    </td>
                     <td>{app.companyName}</td>
-                    <td>{new Date(app.appliedDate || app.createdAt).toLocaleDateString()}</td>
+                    <td>{app.appliedAt ? new Date(app.appliedAt).toLocaleDateString() : 'N/A'}</td>
                     <td>
                       <span
                         className={`badge ${
-                          app.status === 'ACCEPTED'
+                          app.status === 'OFFERED'
                             ? 'badge-success'
                             : app.status === 'REJECTED'
                               ? 'badge-danger'
-                              : 'badge-warning'
+                              : app.status === 'SHORTLISTED'
+                                ? 'badge-info'
+                                : 'badge-warning'
                         }`}
                       >
-                        {app.status}
+                        {app.status === 'OFFERED' ? 'ACCEPTED' : app.status === 'APPLIED' ? 'PENDING' : app.status}
                       </span>
                     </td>
-                    <td>
-                      {app.status === 'PENDING' && (
+                    <td style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                      {app.status === 'APPLIED' && (
                         <button
                           className="btn btn-sm btn-danger"
                           onClick={() => handleWithdraw(app.id)}
@@ -87,6 +108,13 @@ const Applications = () => {
                           Withdraw
                         </button>
                       )}
+                      <button
+                        className="btn btn-sm"
+                        style={{ backgroundColor: '#eef2ff', color: '#4f46e5' }}
+                        onClick={() => navigate(`/seeker/application-tracking/${app.id}`)}
+                      >
+                        View Tracking
+                      </button>
                     </td>
                   </tr>
                 ))

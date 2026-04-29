@@ -3,10 +3,13 @@ package com.jobportal.dto.employer;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
+import java.time.LocalDate;
+
 @Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CompanyUpdateDTO {
+public class CompanyRequestDTO {
 
     private String name;
 
@@ -17,5 +20,10 @@ public class CompanyUpdateDTO {
     private String website;
     private String industry;
     private String size;
+
+    // New fields
+    private LocalDate establishedDate;
+    private String companySize;
+    private String headquarters;
     private String logoUrl;
 }

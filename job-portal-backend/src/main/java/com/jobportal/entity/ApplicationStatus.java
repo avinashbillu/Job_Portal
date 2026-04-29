@@ -2,10 +2,10 @@ package com.jobportal.entity;
 
 public enum ApplicationStatus {
     APPLIED,
-    REVIEWED,
+    UNDER_REVIEW,
     SHORTLISTED,
+    INTERVIEW_SCHEDULED,
+    OFFERED,
     REJECTED,
-    ACCEPTED,
-    HIRED,
     WITHDRAWN
 }

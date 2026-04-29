@@ -1,5 +1,0 @@
-package com.jobportal.employer.service;
-
-public class EmployerJobService {
-    
-}

@@ -48,11 +48,12 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(
-                Arrays.asList("http://localhost:3000", "http://localhost:5500", "http://127.0.0.1:5500",
-                        "http://localhost:5173"));
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Accept"));
+
+        // Development-friendly CORS: allow all origins, headers, and methods.
+        // Adjust this for production to restrict to specific frontend origins.
+        configuration.addAllowedOriginPattern("*");
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
+        configuration.addAllowedHeader("*");
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 
@@ -73,6 +74,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Public endpoints
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/files/**").permitAll()
                         .requestMatchers("/health").permitAll()
 
                         // Role-based URL protection
@@ -80,7 +82,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/employer/**").hasRole("EMPLOYER")
                         .requestMatchers("/api/seeker/**").hasRole("JOB_SEEKER")
 
-                        // Job search is available to all authenticated users
+                        // Job search is restricted to seekers
+                        .requestMatchers("/api/jobs/search").hasRole("JOB_SEEKER")
                         .requestMatchers("/api/jobs/**").authenticated()
 
                         // Everything else requires authentication

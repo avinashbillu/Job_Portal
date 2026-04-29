@@ -4,12 +4,20 @@ import employerApi from "../../services/employerApi";
 
 const CreateCompany = () => {
   const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     name: "",
     description: "",
     location: "",
     website: "",
+    industry: "",
+    size: "",
+    establishedDate: "",
+    companySize: "",
+    headquarters: "",
+    logoUrl: "",
   });
+
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [error, setError] = useState("");
@@ -22,15 +30,26 @@ const CreateCompany = () => {
   const fetchCompanyProfile = async () => {
     try {
       const response = await employerApi.getCompanyProfile();
-      if (response.data && response.data.data) {
+
+      if (response.data?.data) {
+        const company = response.data.data;
+
         setFormData({
-            ...response.data.data, // Spread existing data
-            website: response.data.data.website || "" // Ensure website is not null
+          name: company.name || "",
+          description: company.description || "",
+          location: company.location || "",
+          website: company.website || "",
+          industry: company.industry || "",
+          size: company.size || "",
+          establishedDate: company.establishedDate || "",
+          companySize: company.companySize || "",
+          headquarters: company.headquarters || "",
+          logoUrl: company.logoUrl || "",
         });
+
         setIsEditing(true);
       }
     } catch (err) {
-      // Ignore 404 - it means no profile exists yet
       if (err.response && err.response.status !== 404) {
         console.error("Error fetching company profile", err);
       }
@@ -40,7 +59,10 @@ const CreateCompany = () => {
   };
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -55,7 +77,7 @@ const CreateCompany = () => {
       } else {
         await employerApi.createCompany(formData);
         alert("Company profile created successfully!");
-        navigate("/employer/dashboard"); // Redirect only on Create
+        navigate("/employer/dashboard");
       }
     } catch (err) {
       const apiMessage = err.response?.data?.message;
@@ -64,12 +86,14 @@ const CreateCompany = () => {
         validationErrors && typeof validationErrors === "object"
           ? Object.values(validationErrors).join(", ")
           : "";
+
       const message =
         apiMessage ||
         validationMessage ||
         err.response?.data?.error ||
         err.message ||
         "Failed to save company profile.";
+
       setError(message);
       console.error(err);
     } finally {
@@ -78,14 +102,22 @@ const CreateCompany = () => {
   };
 
   if (fetching) {
-    return <div className="text-center mt-10">Loading profile...</div>;
+    return (
+      <div className="loading-page">
+        <div className="spinner"></div>
+      </div>
+    );
   }
 
   return (
-    <div style={{ maxWidth: "600px", margin: "0 auto" }}>
+    <div>
       <div className="page-header">
-        <h1>{isEditing ? "Manage Company Profile" : "Create Company Profile"}</h1>
-        <p>{isEditing ? "Update your company details" : "Set up your company details to start posting jobs"}</p>
+        <h1>{isEditing ? "Company Profile" : "Create Company Profile"}</h1>
+        <p>
+          {isEditing
+            ? "Manage your company information"
+            : "Set up your company details to start posting jobs"}
+        </p>
       </div>
 
       <div className="card">
@@ -93,36 +125,34 @@ const CreateCompany = () => {
           {error && <div className="alert alert-error">{error}</div>}
 
           <form onSubmit={handleSubmit}>
-            <div className="form-group mb-4">
-              <label htmlFor="name">Company Name*</label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                required
-              />
+            <div className="form-row">
+              <div className="form-group">
+                <label>Company Name*</label>
+                <input
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Location*</label>
+                <input
+                  type="text"
+                  name="location"
+                  value={formData.location}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
             </div>
 
-            <div className="form-group mb-4">
-              <label htmlFor="location">Location*</label>
-              <input
-                type="text"
-                id="location"
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                required
-                placeholder="e.g. San Francisco, CA"
-              />
-            </div>
-
-            <div className="form-group mb-4">
-              <label htmlFor="website">Website</label>
+            <div className="form-group">
+              <label>Website</label>
               <input
                 type="url"
-                id="website"
                 name="website"
                 value={formData.website}
                 onChange={handleChange}
@@ -130,18 +160,87 @@ const CreateCompany = () => {
               />
             </div>
 
-            <div className="form-group mb-6">
-              <label htmlFor="description">About the Company*</label>
+            <div className="form-row">
+              <div className="form-group">
+                <label>Industry</label>
+                <input
+                  type="text"
+                  name="industry"
+                  value={formData.industry}
+                  onChange={handleChange}
+                  placeholder="e.g. Technology, Healthcare"
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Company Size (Range)</label>
+                <select name="size" value={formData.size} onChange={handleChange}>
+                  <option value="">Select Range</option>
+                  <option value="1-10">1-10</option>
+                  <option value="11-50">11-50</option>
+                  <option value="51-200">51-200</option>
+                  <option value="201-500">201-500</option>
+                  <option value="500+">500+</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label>Established Date</label>
+                <input
+                  type="date"
+                  name="establishedDate"
+                  value={formData.establishedDate}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Full Company Size</label>
+                <input
+                  type="text"
+                  name="companySize"
+                  value={formData.companySize}
+                  onChange={handleChange}
+                  placeholder="e.g. 10,001+ employees"
+                />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label>Headquarters</label>
+                <input
+                  type="text"
+                  name="headquarters"
+                  value={formData.headquarters}
+                  onChange={handleChange}
+                  placeholder="e.g. Mountain View, CA"
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Logo URL</label>
+                <input
+                  type="url"
+                  name="logoUrl"
+                  value={formData.logoUrl}
+                  onChange={handleChange}
+                  placeholder="https://example.com/logo.png"
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label>Description*</label>
               <textarea
-                id="description"
+                rows="5"
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
-                rows="4"
-                placeholder="Tell us about your company culture and mission..."
-                minLength={20}
                 required
-              ></textarea>
+              />
             </div>
 
             <div style={{ display: "flex", justifyContent: "flex-end" }}>
@@ -150,7 +249,11 @@ const CreateCompany = () => {
                 className="btn btn-primary"
                 disabled={loading}
               >
-                {loading ? "Saving..." : (isEditing ? "Update Profile" : "Create Profile")}
+                {loading
+                  ? "Saving..."
+                  : isEditing
+                    ? "Update Profile"
+                    : "Create Profile"}
               </button>
             </div>
           </form>

@@ -34,6 +34,16 @@ const SeekerLayout = () => {
             Dashboard
           </NavLink>
 
+          <NavLink
+            to="/seeker/profile"
+            className={({ isActive }) =>
+              `sidebar-link ${isActive ? 'active' : ''}`
+            }
+          >
+            <span className="icon">👤</span>
+            My Profile
+          </NavLink>
+
           <div className="sidebar-section-title">Jobs</div>
           <NavLink
             to="/seeker/jobs"

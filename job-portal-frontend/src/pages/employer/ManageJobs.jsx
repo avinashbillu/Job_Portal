@@ -28,11 +28,11 @@ const ManageJobs = () => {
       const response = await employerApi.getJobs(pageNo, 10);
       const apiResponse = response.data;
       if (apiResponse && apiResponse.success && apiResponse.data) {
-          setJobs(apiResponse.data.content || []);
-          setTotalPages(apiResponse.data.totalPages || 0);
+        setJobs(apiResponse.data.content || []);
+        setTotalPages(apiResponse.data.totalPages || 0);
       } else {
-          setJobs([]);
-          setTotalPages(0);
+        setJobs([]);
+        setTotalPages(0);
       }
       setPage(pageNo);
     } catch (err) {
@@ -140,7 +140,24 @@ const ManageJobs = () => {
       </div>
 
       {loading && jobs.length === 0 ? (
-        <div className="spinner"></div>
+        <div className="loading-page">
+          <div className="spinner"></div>
+        </div>
+      ) : jobs.length === 0 ? (
+        <div className="card">
+          <div className="empty-state">
+            <div className="empty-icon">📭</div>
+            <h3>No jobs posted yet</h3>
+            <p>Create your first job posting to start hiring candidates.</p>
+            <button
+              className="btn btn-primary"
+              style={{ marginTop: "1rem" }}
+              onClick={() => handleOpenModal()}
+            >
+              + Post Job
+            </button>
+          </div>
+        </div>
       ) : (
         <div className="table-container">
           <div className="table-wrapper">
@@ -156,52 +173,43 @@ const ManageJobs = () => {
                 </tr>
               </thead>
               <tbody>
-                {jobs.length > 0 ? (
-                  jobs.map((job) => (
-                    <tr key={job.id}>
-                      <td>
-                        <strong>{job.title}</strong>
-                      </td>
-                      <td>{job.location}</td>
-                      <td>
-                        <span className="badge badge-info">{job.jobType}</span>
-                      </td>
-                      <td>
-                        {job.minSalary != null
-                          ? job.maxSalary != null
-                            ? `${job.minSalary} - ${job.maxSalary}`
-                            : `${job.minSalary}`
-                          : "Not disclosed"}
-                      </td>
-                      <td>{new Date(job.createdAt).toLocaleDateString()}</td>
-                      <td>
-                        <div className="btn-group">
-                          <button
-                            className="btn btn-sm btn-outline"
-                            onClick={() => handleOpenModal(job)}
-                          >
-                            Edit
-                          </button>
-                          <button
-                            className="btn btn-sm btn-danger"
-                            onClick={() => handleDelete(job.id)}
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="6" className="text-center p-4">
-                      No jobs posted yet.
+                {jobs.map((job) => (
+                  <tr key={job.id}>
+                    <td>
+                      <strong>{job.title}</strong>
+                    </td>
+                    <td>{job.location}</td>
+                    <td>
+                      <span className="badge badge-primary">{job.jobType}</span>
+                    </td>
+                    <td>
+                      {job.minSalary
+                        ? `${job.minSalary} - ${job.maxSalary || ""}`
+                        : "Not disclosed"}
+                    </td>
+                    <td>{new Date(job.createdAt).toLocaleDateString()}</td>
+                    <td>
+                      <div className="btn-group">
+                        <button
+                          className="btn btn-sm btn-outline"
+                          onClick={() => handleOpenModal(job)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          className="btn btn-sm btn-danger"
+                          onClick={() => handleDelete(job.id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
-                )}
+                ))}
               </tbody>
             </table>
           </div>
+
           <Pagination
             currentPage={page}
             totalPages={totalPages}

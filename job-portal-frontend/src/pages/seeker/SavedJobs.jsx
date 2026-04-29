@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import seekerApi from '../../services/seekerApi';
 
 const SavedJobs = () => {
@@ -9,7 +10,7 @@ const SavedJobs = () => {
     const fetchSaved = async () => {
       try {
         const response = await seekerApi.getSavedJobs();
-        setJobs(response.data || response || []);
+        setJobs(response.data?.data || response.data || response || []);
       } catch (err) {
         console.error('Failed to load saved jobs', err);
       } finally {
@@ -44,7 +45,14 @@ const SavedJobs = () => {
             <div key={job.id} className="card">
               <div className="card-body" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
-                   <h3 style={{ fontSize: '1.2rem', marginBottom: '0.25rem' }}>{job.title}</h3>
+                   <Link 
+                     to={`/seeker/jobs/${job.id}`}
+                     style={{ textDecoration: 'none', color: 'inherit' }}
+                   >
+                     <h3 style={{ fontSize: '1.2rem', marginBottom: '0.25rem', cursor: 'pointer' }}>
+                       {job.title}
+                     </h3>
+                   </Link>
                     <p style={{ color: 'var(--primary)', fontWeight: 500 }}>
                       {job.companyName} • {job.location}
                     </p>

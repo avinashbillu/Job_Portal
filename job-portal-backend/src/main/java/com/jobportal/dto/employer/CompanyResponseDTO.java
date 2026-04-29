@@ -17,7 +17,11 @@ public class CompanyResponseDTO {
     private String website;
     private String industry;
     private String size;
+    private java.time.LocalDate establishedDate;
+    private String companySize;
+    private String headquarters;
     private String logoUrl;
     private CompanyStatus status;
     private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

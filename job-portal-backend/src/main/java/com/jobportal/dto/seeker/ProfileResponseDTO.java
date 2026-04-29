@@ -20,5 +20,6 @@ public class ProfileResponseDTO {
     private String linkedinUrl;
     private String githubUrl;
     private String portfolioUrl;
+    private String headline;
     private Integer profileCompleteness;
 }

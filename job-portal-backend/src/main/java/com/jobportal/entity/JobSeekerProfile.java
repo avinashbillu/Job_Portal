@@ -5,6 +5,9 @@ import com.jobportal.entity.base.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "job_seeker_profiles")
 @Getter
@@ -45,6 +48,28 @@ public class JobSeekerProfile extends BaseEntity {
 
     private String portfolioUrl;
 
+    private String headline;
+
+    private String profileImageUrl;
+
+    private String phoneNumber;
+
+    private String currentCompany;
+
+    private String currentRole;
+
+    @OneToMany(mappedBy = "jobSeekerProfile", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<Experience> experiences = new ArrayList<>();
+
+    @OneToMany(mappedBy = "jobSeekerProfile", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<Education> education = new ArrayList<>();
+
+    @OneToMany(mappedBy = "jobSeekerProfile", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<Skill> skillsList = new ArrayList<>();
+
     @Builder.Default
     private Integer profileCompleteness = 0;
 
@@ -52,15 +77,28 @@ public class JobSeekerProfile extends BaseEntity {
     public void calculateCompleteness() {
         int completeness = 0;
         if (resumeUrl != null && !resumeUrl.isEmpty())
-            completeness += 25;
+            completeness += 10;
         if (skills != null && !skills.isEmpty())
-            completeness += 25;
+            completeness += 10;
         if (experienceYears != null)
-            completeness += 20;
+            completeness += 10;
         if (bio != null && !bio.isEmpty())
-            completeness += 15;
+            completeness += 10;
         if (preferredLocation != null && !preferredLocation.isEmpty())
-            completeness += 15;
+            completeness += 10;
+
+        if (headline != null && !headline.isEmpty())
+            completeness += 10;
+        if (profileImageUrl != null && !profileImageUrl.isEmpty())
+            completeness += 10;
+        if (phoneNumber != null && !phoneNumber.isEmpty())
+            completeness += 10;
+
+        if (!experiences.isEmpty())
+            completeness += 10;
+        if (!education.isEmpty())
+            completeness += 10;
+
         this.profileCompleteness = Math.min(completeness, 100);
     }
 }

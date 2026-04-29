@@ -45,15 +45,15 @@ const Login = () => {
         <div className="auth-card">
           <div className="auth-header">
             <div className="auth-logo">
-              <span className="logo-icon">💼</span>
+              <i className="fas fa-briefcase logo-icon"></i>
               <h1>JobPortal</h1>
             </div>
-            <p className="auth-subtitle">Sign in to your account</p>
+            <p className="auth-subtitle">Welcome back. Please sign in to continue.</p>
           </div>
 
           {error && (
-            <div className="alert alert-error">
-              <span className="alert-icon">⚠️</span>
+            <div className="alert alert-error" style={{ marginBottom: '1.5rem', borderRadius: '8px' }}>
+              <i className="fas fa-circle-exclamation" style={{ marginRight: '0.5rem' }}></i>
               {error}
             </div>
           )}
@@ -61,51 +61,60 @@ const Login = () => {
           <form onSubmit={handleSubmit} className="auth-form">
             <div className="form-group">
               <label htmlFor="email">Email Address</label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                required
-                autoComplete="email"
-              />
+              <div className="minimal-input-wrapper">
+                <i className="far fa-envelope"></i>
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@company.com"
+                  required
+                  autoComplete="email"
+                />
+              </div>
             </div>
 
             <div className="form-group">
               <label htmlFor="password">Password</label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                required
-                autoComplete="current-password"
-              />
+              <div className="minimal-input-wrapper">
+                <i className="far fa-lock-alt"></i>
+                <input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  required
+                  autoComplete="current-password"
+                />
+              </div>
             </div>
 
             <button
               type="submit"
-              className="btn btn-primary btn-full"
+              className="minimal-btn"
               disabled={isLoading}
             >
               {isLoading ? (
-                <span className="btn-loading">
-                  <span className="spinner-sm"></span>
-                  Signing in...
-                </span>
+                <>
+                  <span className="spinner-sm" style={{ borderTopColor: 'white' }}></span>
+                  <span>Signing in...</span>
+                </>
               ) : (
-                'Sign In'
+                <>
+                  <span>Sign In</span>
+                  <i className="fas fa-arrow-right-long" style={{ fontSize: '0.8rem' }}></i>
+                </>
               )}
             </button>
           </form>
 
           <div className="auth-footer">
             <p>
-              Don't have an account?{' '}
-              <Link to="/register" style={{ color: 'var(--primary)', fontWeight: 600 }}>
-                Sign Up
+              New here?{' '}
+              <Link to="/register">
+                Create an account
               </Link>
             </p>
           </div>

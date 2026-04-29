@@ -14,12 +14,15 @@ const SeekerDashboard = () => {
     const fetchStats = async () => {
       try {
         // Fetch applications count
-        const appRes = await seekerApi.getApplications(0, 1); // just need totalElements
+        const appRes = await seekerApi.getApplications(0, 1);
         const savedRes = await seekerApi.getSavedJobs();
         
+        const appData = appRes.data?.data || appRes.data || appRes;
+        const savedData = savedRes.data?.data || savedRes.data || savedRes;
+
         setStats({
-          applications: appRes.data?.totalElements || appRes.totalElements || 0,
-          saved: savedRes.data?.length || savedRes.length || 0,
+          applications: appData.totalElements || 0,
+          saved: savedData.length || 0,
         });
       } catch (err) {
         console.error('Failed to load stats', err);

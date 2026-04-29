@@ -6,19 +6,21 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.security.Key;
+import java.util.Base64;
 import java.util.Date;
 
 @Component
 public class JwtUtil {
 
-    @Value("${jwt.secret:mysecretkeymysecretkeymysecretkey12345}")
+    @Value("${jwt.secret:dGhpcyBpcyBhIGRldmVsb3BtZW50LW9ubHkgand0IHNlY3JldCBrZXkhIQ==}")
     private String secret;
 
     @Value("${jwt.expiration:3600000}")
     private long expiration; // default 1 hour
 
     private Key getSignKey() {
-        return Keys.hmacShaKeyFor(secret.getBytes());
+        byte[] keyBytes = Base64.getDecoder().decode(secret);
+        return Keys.hmacShaKeyFor(keyBytes);
     }
 
     public String generateToken(String email, String role) {
